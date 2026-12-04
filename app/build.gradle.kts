@@ -15,6 +15,11 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // AdMob. The App ID is the real one in every build; ad units are real only in release.
+        manifestPlaceholders["admobAppId"] = "ca-app-pub-8306955081407788~9630338073"
+        buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-8306955081407788/6984652576\"")
+        buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-8306955081407788/8344342415\"")
         // Only English strings ship, which trims the download.
         resourceConfigurations += listOf("en")
     }
@@ -34,6 +39,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Google's official test units: safe to view and tap while testing on your phone.
+            buildConfigField("String", "ADMOB_BANNER_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
+            buildConfigField("String", "ADMOB_INTERSTITIAL_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
@@ -51,7 +61,7 @@ android {
     }
     buildFeatures {
         compose = true
-        buildConfig = false
+        buildConfig = true
     }
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin", "kotlin-tooling-metadata.json")
@@ -73,6 +83,10 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
+    // Ads and consent (GDPR/UK) via Google's User Messaging Platform
+    implementation("com.google.android.gms:play-services-ads:23.6.0")
+    implementation("com.google.android.ump:user-messaging-platform:3.1.0")
 
     // Instrumented UI smoke tests (not packaged in release builds)
     androidTestImplementation(composeBom)

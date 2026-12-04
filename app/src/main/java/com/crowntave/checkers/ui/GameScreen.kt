@@ -39,6 +39,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.crowntave.checkers.AppSettings
 import com.crowntave.checkers.AppViewModel
+import com.crowntave.checkers.Ads
 import com.crowntave.checkers.BoardView
 import com.crowntave.checkers.Screen
 import com.crowntave.checkers.core.GameMode
@@ -102,20 +104,24 @@ fun GameScreen(vm: AppViewModel) {
                 Box(Modifier.weight(1.35f).fillMaxHeight().padding(8.dp), contentAlignment = Alignment.Center) {
                     BoardArea(vm, state, settings, marks, bottom)
                 }
-                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                    GameHeader(vm, config, settings)
-                    StatusRow(state, config, settings)
-                    panel(Modifier)
+                Column(Modifier.weight(1f).fillMaxHeight()) {
+                    Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                        GameHeader(vm, config, settings, state.result != null)
+                        StatusRow(state, config, settings)
+                        panel(Modifier)
+                    }
+                    AdBanner()
                 }
             }
         } else {
             Column(Modifier.fillMaxSize()) {
-                GameHeader(vm, config, settings)
+                GameHeader(vm, config, settings, state.result != null)
                 StatusRow(state, config, settings)
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
                     BoardArea(vm, state, settings, marks, bottom)
                 }
                 Box(Modifier.heightIn(max = panelMax).verticalScroll(rememberScrollState())) { panel(Modifier) }
+                AdBanner()
             }
         }
     }
@@ -149,9 +155,12 @@ private fun BoardArea(vm: AppViewModel, state: SessionState, settings: AppSettin
 }
 
 @Composable
-private fun GameHeader(vm: AppViewModel, config: MatchConfig, settings: AppSettings) {
+private fun GameHeader(vm: AppViewModel, config: MatchConfig, settings: AppSettings, finished: Boolean) {
+    val context = LocalContext.current
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { vm.go(Screen.HOME) }) { Text("‹ Menu") }
+        TextButton(onClick = {
+            if (finished) Ads.showBetweenMatches(context) { vm.go(Screen.HOME) } else vm.go(Screen.HOME)
+        }) { Text("‹ Menu") }
         Column(Modifier.weight(1f)) {
             Text(Variants.get(config.variant).displayName, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
@@ -228,6 +237,7 @@ private fun ControlPanel(
     modifier: Modifier = Modifier,
 ) {
     val humanTurn = state.result == null && !state.thinking && !config.isComputerTurn(state.sideToMove)
+    val context = LocalContext.current
     Column(modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         state.result?.let { r ->
             Card(Modifier.fillMaxWidth()) {
@@ -235,8 +245,8 @@ private fun ControlPanel(
                     Text("Match over", style = MaterialTheme.typography.titleMedium)
                     Text(r.reason)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(onClick = { vm.startNewMatch(config) }) { Text("Rematch") }
-                        OutlinedButton(onClick = { vm.go(Screen.NEW_GAME) }) { Text("New game") }
+                        Button(onClick = { Ads.showBetweenMatches(context) { vm.startNewMatch(config) } }) { Text("Rematch") }
+                        OutlinedButton(onClick = { Ads.showBetweenMatches(context) { vm.go(Screen.NEW_GAME) } }) { Text("New game") }
                     }
                 }
             }

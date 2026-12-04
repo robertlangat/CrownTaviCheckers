@@ -20,6 +20,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -27,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.Role
@@ -34,6 +36,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.crowntave.checkers.AppViewModel
+import com.crowntave.checkers.Ads
+import com.crowntave.checkers.findActivity
 import com.crowntave.checkers.BoardView
 import com.crowntave.checkers.core.view.ThemePalette
 import com.crowntave.checkers.core.view.Themes
@@ -42,6 +46,8 @@ import com.crowntave.checkers.core.view.Themes
 @Composable
 fun SettingsScreen(vm: AppViewModel) {
     val s by vm.settings.collectAsStateWithLifecycle()
+    val privacyRequired by Ads.privacyOptionsRequired.collectAsStateWithLifecycle()
+    val context = LocalContext.current
     Column(Modifier.fillMaxSize()) {
         ScreenHeader("Settings", onBack = { vm.back() })
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
@@ -73,10 +79,18 @@ fun SettingsScreen(vm: AppViewModel) {
             Toggle("Sound effects", "Moves, captures, crowning and match end", s.sound) { v -> vm.updateSettings { it.copy(sound = v) } }
             Toggle("Flip board each turn (two players)", "Turns the board toward the player to move after every completed turn", s.flipBoard) { v -> vm.updateSettings { it.copy(flipBoard = v) } }
 
+            if (privacyRequired) {
+                SectionTitle("Privacy")
+                OutlinedButton(onClick = { context.findActivity()?.let { Ads.showPrivacyOptions(it) } }) {
+                    Text("Ad privacy options")
+                }
+            }
+
             SectionTitle("About")
             Text("CrownTave – Checkers 1.0.0", fontWeight = FontWeight.SemiBold)
             Text(
-                "Fully offline. Board, pieces and icon are drawn in code; sound effects are synthesised on the device. " +
+                "Plays fully offline; ads (Google AdMob) load when you're online. Board, pieces and icon are drawn in code; " +
+                    "sound effects are synthesised on the device. " +
                     "No third-party art or audio is included. Rule sources are listed in the Rules guide.",
                 style = MaterialTheme.typography.bodySmall,
             )

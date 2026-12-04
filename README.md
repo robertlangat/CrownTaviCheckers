@@ -1,6 +1,6 @@
 # CrownTave – Checkers
 
-An original, fully offline Android checkers game with **12 rule sets**, a **10-level computer opponent**, **local pass-and-play**, an optional **Helper**, a searchable **rules guide**, **seven themes**, and **two board views** (Vertical 2D and Horizontal 3D).
+An original Android checkers game, fully playable offline, with **12 rule sets**, a **10-level computer opponent**, **local pass-and-play**, an optional **Helper**, a searchable **rules guide**, **seven themes**, and **two board views** (Vertical 2D and Horizontal 3D).
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@ An original, fully offline Android checkers game with **12 rule sets**, a **10-l
 | Min / target SDK | 24 (Android 7.0) / 35 (Android 15) |
 | Language / UI | Kotlin 2.0.21, Jetpack Compose (BOM 2024.12.01), Material 3 |
 | Build | Gradle 8.10.2 (wrapper), Android Gradle Plugin 8.7.3, Kotlin DSL, JDK 17 |
-| Permissions | None |
+| Permissions | INTERNET, ACCESS_NETWORK_STATE, AD_ID (added by the AdMob SDK, used only for ads) |
 
 ## Project layout
 
@@ -136,7 +136,8 @@ The match is saved to `filesDir/current_match.txt` (atomic write) after **every 
 - [x] Themes White, Dark, Light, Grey, Gold, Art and Black; contrast-checked; shape cues as well as colour (dot vs ring-and-cross destinations, "!" badge, corner ticks on the last move, ✕ on pieces being captured)
 - [x] Vertical 2D and Horizontal 3D views sharing one match state; perspective touch mapping tested
 - [x] Original sounds for move, capture, crowning and match end, with a mute switch
-- [x] Offline, no permissions, R8 and resource shrinking for release
+- [x] Playable offline; R8 and resource shrinking for release
+- [x] AdMob banner and between-match interstitial, with GDPR/UK consent
 
 ## Tests
 
@@ -150,6 +151,21 @@ The match is saved to `filesDir/current_match.txt` (atomic write) after **every 
 
 `app/src/androidTest` contains on-device smoke tests: every theme in both views, and a match surviving activity recreation.
 
+## Ads (AdMob)
+
+| | ID |
+|---|---|
+| App ID | `ca-app-pub-8306955081407788~9630338073` (manifest, via `manifestPlaceholders`) |
+| Banner | `ca-app-pub-8306955081407788/6984652576` (release builds) |
+| Interstitial | `ca-app-pub-8306955081407788/8344342415` (release builds) |
+
+**Debug builds use Google's official test ad units**, so you can view and tap ads while testing without risking invalid-traffic penalties on your AdMob account. Release builds (`assembleRelease` / `bundleRelease`) use the real units. The IDs are `buildConfigField`s in `app/build.gradle.kts`.
+
+- **Placement:** an anchored adaptive banner at the bottom of the Home and Game screens, below the controls and away from the board. An interstitial shows only when the player leaves a **finished** match (Rematch, New game or Menu), never during play, and at most once every 3 minutes.
+- **Consent:** Google's User Messaging Platform shows the consent form where the law requires it (EEA, UK, Switzerland). Ads are requested only after `canRequestAds()` is true. Settings shows **Ad privacy options** when the player needs a way to change their choice. Create and publish a GDPR message under **AdMob → Privacy & messaging** for the form to appear.
+- **Offline:** the game never waits for ads. Without a connection the ad slots stay empty.
+- **Before publishing:** add `app-ads.txt` to your developer website. In Play Console, answer the Ads and Data safety questions: the app contains ads, and the AdMob SDK collects the advertising ID and device information. Code: `Ads.kt` and `ui/AdBanner.kt`.
+
 ## Assets and licences
 
-All artwork is original to this project. The launcher icon is a vector drawable, and the board, pieces, crowns and markers are drawn with Compose Canvas. The four sound effects are synthesised at runtime in `SoundEngine.kt` from sine tones and filtered noise. No third-party images, fonts or audio are included. Runtime libraries come from AndroidX, Jetpack Compose and kotlinx.coroutines (Apache 2.0).
+All artwork is original to this project. The launcher icon is a vector drawable, and the board, pieces, crowns and markers are drawn with Compose Canvas. The four sound effects are synthesised at runtime in `SoundEngine.kt` from sine tones and filtered noise. No third-party images, fonts or audio are included. Runtime libraries: AndroidX, Jetpack Compose and kotlinx.coroutines (Apache 2.0), plus the Google Mobile Ads SDK and the User Messaging Platform (Google terms).

@@ -60,8 +60,9 @@ fun CrownTaveApp(vm: AppViewModel) {
 private fun HomeScreen(vm: AppViewModel) {
     val saved by vm.saved.collectAsStateWithLifecycle()
     val palette = LocalPalette.current
+    Column(Modifier.fillMaxSize()) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -97,8 +98,10 @@ private fun HomeScreen(vm: AppViewModel) {
         OutlinedButton(onClick = { vm.go(Screen.SETTINGS) }, modifier = wide.height(48.dp)) { Text("Settings") }
         Spacer(Modifier.height(24.dp))
         Text(
-            "Fully offline. Your match saves after every move.",
+            "Plays offline. Your match saves after every move.",
             style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center,
         )
+    }
+    AdBanner()
     }
 }
