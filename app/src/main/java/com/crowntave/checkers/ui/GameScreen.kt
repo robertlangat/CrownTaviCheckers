@@ -96,6 +96,7 @@ fun GameScreen(vm: AppViewModel) {
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val landscape = maxWidth > maxHeight
+        val panelMax = maxHeight * 0.42f
         if (landscape) {
             Row(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1.35f).fillMaxHeight().padding(8.dp), contentAlignment = Alignment.Center) {
@@ -114,7 +115,7 @@ fun GameScreen(vm: AppViewModel) {
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 6.dp), contentAlignment = Alignment.Center) {
                     BoardArea(vm, state, settings, marks, bottom)
                 }
-                Box(Modifier.heightIn(max = maxHeight * 0.42f).verticalScroll(rememberScrollState())) { panel(Modifier) }
+                Box(Modifier.heightIn(max = panelMax).verticalScroll(rememberScrollState())) { panel(Modifier) }
             }
         }
     }
