@@ -15,6 +15,8 @@ android {
         versionCode = 1
         versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Only English strings ship, which trims the download.
+        resourceConfigurations += listOf("en")
     }
 
     // Release signing is read from environment variables or ~/.gradle/gradle.properties so no key
@@ -53,10 +55,6 @@ android {
     }
     packaging {
         resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "DebugProbesKt.bin", "kotlin-tooling-metadata.json")
-    }
-    // Only English strings ship, which trims the bundle.
-    androidResources {
-        localeFilters += listOf("en")
     }
 }
 

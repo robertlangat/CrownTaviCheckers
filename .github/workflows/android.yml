@@ -18,10 +18,10 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
-      - name: Rules engine and AI tests
-        run: ./gradlew :core:test
       - name: Debug APK and release App Bundle (unsigned)
         run: ./gradlew :app:assembleDebug :app:assembleRelease :app:bundleRelease
+      - name: Rules engine and AI tests
+        run: ./gradlew :core:test
       - name: Report sizes
         run: |
           echo "### Build sizes" >> "$GITHUB_STEP_SUMMARY"
